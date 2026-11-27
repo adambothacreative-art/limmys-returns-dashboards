@@ -110,6 +110,19 @@ table.t td.n, table.t th.n { text-align: right; }
 .finding .vals { font-size: 20px; font-weight: 650; margin-top: 2px; }
 .finding .vals span { font-size: 13px; color: var(--text-secondary); font-weight: 400; }
 .finding .w { font-size: 12.5px; margin-top: 3px; line-height: 1.4; }
+.insights { display: grid; gap: 8px; margin: 10px 0 8px; }
+.ins { display: grid; grid-template-columns: 118px 1fr; gap: 10px; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; background: var(--surface-2); }
+.ins-l { font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; padding-top: 1px; }
+.ins.k { box-shadow: inset 3px 0 0 var(--series-1); } .ins.k .ins-l { color: var(--series-1); }
+.ins.e { box-shadow: inset 3px 0 0 var(--text-secondary); } .ins.e .ins-l { color: var(--text-secondary); }
+.ins.a { box-shadow: inset 3px 0 0 var(--accent); background: var(--accent-soft); } .ins.a .ins-l { color: var(--accent); }
+details.figs { margin-top: 6px; } details.figs summary { cursor: pointer; font-size: 12.5px; color: var(--text-secondary); padding: 4px 0; }
+.pill.p-high { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+.pill.p-medium { background: color-mix(in srgb, var(--series-4) 20%, transparent); color: var(--text-primary); }
+.sumgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 6px; }
+.sum { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; }
+.sum h4 { margin: 0 0 6px; font-size: 14px; } .sum p { margin: 0; font-size: 13px; line-height: 1.5; }
+.summary-card { border: 2px solid var(--accent); }
 .fix { display: grid; grid-template-columns: 180px 1fr 70px; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--grid); font-size: 13px; }
 .fix b { font-weight: 600; }
 .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }

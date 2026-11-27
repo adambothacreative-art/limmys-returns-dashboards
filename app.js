@@ -258,6 +258,18 @@ const R = {};
 const setView = (filtersHtml, html) => { $("#filters").innerHTML = filtersHtml || ""; $("#view").innerHTML = html; };
 
 /* ---- 1. Analysis ---- */
+function fixListHtml() {
+  const a = T("Dash_Text").filter(r => r.kind === "action");
+  if (!a.length) return "";
+  const rows = a.map((r, i) => { const [prio, owner, secs] = String(r.key).split("|");
+    return `<tr><td class="n">${i + 1}</td><td><span class="pill p-${esc(prio.toLowerCase())}">${esc(prio)}</span></td><td><b>${esc(r.title)}</b><div class="muted">${esc(r.text)}</div></td><td>${esc(owner)}</td><td>${esc(secs)}</td></tr>`; }).join("");
+  return htmlCard("Suggested fix list", "Everything above in one list, highest priority first.", `<div class="tscroll" style="max-height:none"><table class="t"><tr><th class="n">#</th><th>Priority</th><th>Fix</th><th>Owner</th><th>Sections</th></tr>${rows}</table></div>`, "w12");
+}
+function summaryHtml() {
+  const s = T("Dash_Text").filter(r => r.kind === "summary");
+  if (!s.length) return "";
+  return htmlCard("Summary: how it all fits together", "", `<div class="sumgrid">${s.map(r => `<div class="sum"><h4>${esc(r.title)}</h4><p>${esc(r.text)}</p></div>`).join("")}</div>`, "w12 summary-card");
+}
 R.analysis = () => {
   const rows = T("Analysis");
   const secs = [];
@@ -272,19 +284,23 @@ R.analysis = () => {
     "1. Overall": "a1", "2. Ordering more than one vest": "a2", "3. Which size parents keep": "a3", "4. Sizing by size and stock generation": "a4",
     "5. Did the May 2026 size chart change help?": "a5", "6. Germany: sizing or ordering behaviour?": "a6", "7. Seasonality": "a7", "8. Return reasons (12 months)": "a8"
   };
-  const body = secs.map(sec => {
+  const hasFixList = T("Dash_Text").some(r => r.kind === "action");
+  const body = secs.filter(sec => !(hasFixList && /^11\./.test(sec.name))).map(sec => {
     const items = sec.items.map(it => `<div class="finding">${it.f ? `<div class="f">${esc(it.f)}</div>` : ""}
        ${it.m && !/^Priority/.test(it.m) ? `<div class="m">${esc(it.m)}</div>` : ""}
        ${it.v !== "" ? `<div class="vals">${esc(it.v)}${it.c !== "" ? ` <span>vs</span> ${esc(it.c)}` : ""}</div>` : ""}
        ${/^Priority/.test(it.m) ? `<span class="pill">${esc(it.m)}</span>` : ""}
        ${it.w ? `<div class="w muted">${esc(it.w)}</div>` : ""}</div>`).join("");
     const cid = chartFor[sec.name];
-    return `<div class="card ${cid ? "" : "w12"}"><div class="card-head"><div><h3>${esc(sec.name)}</h3></div></div>${items}</div>` +
+    const ins = T("Dash_Text").filter(r => r.kind === "insight" && r.key === sec.name);
+    const part = (k, label, cls) => { const r = ins.find(x => x.title === k); return r ? `<div class="ins ${cls}"><div class="ins-l">${label}</div><div>${esc(r.text)}</div></div>` : ""; };
+    const insHtml = ins.length ? `<div class="insights">${part("finding", "Key finding", "k")}${part("explanation", "Likely explanation", "e")}${part("action", "Action", "a")}</div>` : "";
+    return `<div class="card ${cid ? "" : "w12"}"><div class="card-head"><div><h3>${esc(sec.name)}</h3></div></div>${insHtml}<details class="figs" ${insHtml ? "" : "open"}><summary>The figures</summary>${items}</details></div>` +
       (cid ? `<div class="card"><div class="card-head"><div><h3>${esc(sec.name)}: the data</h3><div class="sub" id="${cid}s"></div></div></div><div class="chart-box"><canvas id="${cid}"></canvas></div></div>` : "");
   }).join("");
   setView("", `<h2 class="view-title">Analysis</h2><p class="lede">Plain-language findings with the figures behind them${window.EMBEDDED_DATA ? " (a snapshot of the data sheet's Analysis tab)" : ", live from the Analysis tab of the data sheet"}. The charts next to each section are drawn from the underlying data.</p>
     <div class="card w12" style="margin-bottom:14px"><h3>How to read this</h3><ul class="muted" style="line-height:1.6;margin:8px 0 0">${intro}</ul></div>
-    <div class="grid">${body}</div>`);
+    <div class="grid">${body}${fixListHtml()}${summaryHtml()}</div>`);
   const ob = T("Order_Baskets");
   const mk = ["DE", "ES", "SE", "NL", "BE", "PL", "IT", "UK", "FR", "IE"];
   const tot = mk.map(m => ob.find(r => r.cut === "Classic only | market x year" && r.market === m));
