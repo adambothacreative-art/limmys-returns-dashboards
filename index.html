@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Limmys | Swim vest returns dashboards</title>
+<link rel="stylesheet" href="app.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="viz-root">
+  <header class="top">
+    <div class="brand"><span class="logo">L</span><div><strong>Limmys</strong><span class="sub">Swim vest returns dashboards</span></div></div>
+    <nav id="nav"></nav>
+    <div class="top-actions">
+      <button id="themeBtn" class="ghost" title="Switch light / dark">◐</button>
+      <button id="signOutBtn" class="ghost hidden">Sign out</button>
+    </div>
+  </header>
+
+  <section id="gate" class="gate">
+    <div class="gate-card">
+      <span class="logo big">L</span>
+      <h1>Swim vest returns dashboards</h1>
+      <p>Sign in with the Google account the data sheet is shared with. Nothing is stored on this site: figures are read live from the private sheet.</p>
+      <button id="signInBtn" class="primary">Sign in with Google</button>
+      <p id="gateMsg" class="muted"></p>
+    </div>
+  </section>
+
+  <main id="app" class="hidden">
+    <div id="filters" class="filters"></div>
+    <div id="view"></div>
+  </main>
+  <div id="loading" class="loading hidden"><div class="spinner"></div><span>Loading data from the sheet…</span></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
