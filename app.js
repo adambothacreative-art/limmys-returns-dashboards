@@ -31,7 +31,9 @@ async function loadData() {
   $("#loading").classList.remove("hidden");
   try {
     let raw;
-    if (DEV) {
+    if (window.EMBEDDED_DATA) {
+      raw = window.EMBEDDED_DATA;
+    } else if (DEV) {
       raw = await (await fetch("../dev/dev-data.json")).json();
     } else {
       const qs = C.TABS.map(t => "ranges=" + encodeURIComponent(t)).join("&");
@@ -47,7 +49,7 @@ async function loadData() {
     for (const [k, v] of Object.entries(raw)) DATA[k] = k === "Analysis" ? v : toObjects(v);
     prep();
     $("#gate").classList.add("hidden"); $("#app").classList.remove("hidden");
-    $("#signOutBtn").classList.toggle("hidden", DEV);
+    $("#signOutBtn").classList.toggle("hidden", DEV || !!window.EMBEDDED_DATA);
     route();
   } finally { $("#loading").classList.add("hidden"); }
 }
@@ -68,7 +70,7 @@ function prep() {
 /* ---------------- auth ---------------- */
 let tokenClient = null;
 function initAuth() {
-  if (DEV) { loadData(); return; }
+  if (DEV || window.EMBEDDED_DATA) { $("#gate").classList.add("hidden"); loadData(); return; }
   const ready = () => {
     tokenClient = google.accounts.oauth2.initTokenClient({
       client_id: C.CLIENT_ID, scope: C.SCOPE,
@@ -280,7 +282,7 @@ R.analysis = () => {
     return `<div class="card ${cid ? "" : "w12"}"><div class="card-head"><div><h3>${esc(sec.name)}</h3></div></div>${items}</div>` +
       (cid ? `<div class="card"><div class="card-head"><div><h3>${esc(sec.name)}: the data</h3><div class="sub" id="${cid}s"></div></div></div><div class="chart-box"><canvas id="${cid}"></canvas></div></div>` : "");
   }).join("");
-  setView("", `<h2 class="view-title">Analysis</h2><p class="lede">Plain-language findings with the figures behind them. Values come live from the Analysis tab of the data sheet; the charts next to each section are drawn from the raw tabs.</p>
+  setView("", `<h2 class="view-title">Analysis</h2><p class="lede">Plain-language findings with the figures behind them${window.EMBEDDED_DATA ? " (a snapshot of the data sheet's Analysis tab)" : ", live from the Analysis tab of the data sheet"}. The charts next to each section are drawn from the underlying data.</p>
     <div class="card w12" style="margin-bottom:14px"><h3>How to read this</h3><ul class="muted" style="line-height:1.6;margin:8px 0 0">${intro}</ul></div>
     <div class="grid">${body}</div>`);
   const ob = T("Order_Baskets");
